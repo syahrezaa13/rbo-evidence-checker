@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { createClient } from '@supabase/supabase-js';
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL || '',
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
+);
 
 // GET all evidence
 export async function GET() {
@@ -11,7 +16,6 @@ export async function GET() {
 
     if (error) throw error;
 
-    // Convert snake_case to camelCase for frontend
     const evidenceData = data.map(item => ({
       id: item.id,
       indikator: item.indikator,
@@ -58,7 +62,6 @@ export async function POST(request: NextRequest) {
 
     if (error) throw error;
 
-    // Convert to camelCase
     const evidenceData = {
       id: data.id,
       indikator: data.indikator,

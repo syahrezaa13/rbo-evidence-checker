@@ -1,41 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { createClient } from '@supabase/supabase-js';
 
-// GET single evidence
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
-  try {
-    const { data, error } = await supabase
-      .from('evidence')
-      .select('*')
-      .eq('id', params.id)
-      .single();
-
-    if (error) throw error;
-
-    const evidenceData = {
-      id: data.id,
-      indikator: data.indikator,
-      kriteria: data.kriteria,
-      proses: data.proses,
-      urutan: data.urutan,
-      skor: data.skor,
-      bukti: data.bukti,
-      fileName: data.file_name,
-      penanggungJawab: data.penanggung_jawab,
-    };
-
-    return NextResponse.json(evidenceData);
-  } catch (error) {
-    console.error('Error fetching evidence:', error);
-    return NextResponse.json(
-      { error: 'Gagal mengambil data evidence' },
-      { status: 500 }
-    );
-  }
-}
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL || '',
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
+);
 
 // PUT update evidence
 export async function PUT(
