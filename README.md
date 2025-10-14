@@ -1,10 +1,14 @@
-# RBO Evidence Checker
+# RBO Evidence Checker - Multi-User Edition
 
-Aplikasi web untuk mengelola dan memeriksa bukti evidence dengan sistem penilaian opsional dan komulatif.
+Aplikasi web untuk mengelola dan memeriksa bukti evidence dengan sistem penilaian opsional dan komulatif. **Mendukung akses multi-user dengan database cloud!**
 
 ## 🚀 Fitur
 
 ### ✨ Fitur Utama
+- **🌐 Multi-User Support**: Banyak orang bisa akses dan edit bersamaan!
+- **☁️ Cloud Database**: Data tersimpan permanen di Supabase (PostgreSQL)
+- **📁 Cloud Storage**: File bukti tersimpan di cloud, tidak hilang
+- **🔄 Real-time Sync**: Update data langsung terlihat di semua device
 - **Dua Mode Akses**: Guest (read-only) dan Admin (full access)
 - **Manajemen Data Evidence**: CRUD lengkap untuk data evidence
 - **Upload Bukti**: Upload file bukti dengan validasi tipe dan ukuran
@@ -12,7 +16,6 @@ Aplikasi web untuk mengelola dan memeriksa bukti evidence dengan sistem penilaia
 - **Sistem Penilaian Ganda**:
   - **Opsional**: Penilaian berurutan, jika ada yang kosong maka yang setelahnya tidak dihitung
   - **Komulatif**: Semua skor dijumlahkan
-- **Data Persistence**: Data otomatis tersimpan di localStorage
 - **Responsive Design**: Tampilan mobile-friendly dengan Tailwind CSS
 
 ### 🔒 Keamanan & Kualitas
@@ -25,43 +28,74 @@ Aplikasi web untuk mengelola dan memeriksa bukti evidence dengan sistem penilaia
 
 ## 🛠️ Teknologi
 
-- **Framework**: Next.js 14.2.33
+### Frontend
+- **Framework**: Next.js 14.2.33 (App Router)
 - **Language**: TypeScript 5
 - **Styling**: Tailwind CSS 3.4
 - **UI Components**: React 18
 - **Excel Processing**: xlsx
-- **State Management**: React Hooks + localStorage
+
+### Backend & Database
+- **Database**: Supabase (PostgreSQL)
+- **Storage**: Supabase Storage
+- **API**: Next.js API Routes
+- **Auth**: Ready for Supabase Auth
+
+### Deployment
+- **Hosting**: Vercel (Optimized for Next.js)
+- **CDN**: Global Edge Network
+- **SSL**: Auto-enabled
 
 ## 📋 Prasyarat
 
 - Node.js 20.x atau lebih baru
 - npm atau yarn
+- Akun Supabase (GRATIS) - [Sign up di sini](https://supabase.com)
+- Akun Vercel untuk deployment (GRATIS, opsional)
 
-## 🏃 Instalasi & Menjalankan
+## ⚡ Quick Start
 
-### 1. Clone Repository
+### Opsi 1: Setup Lengkap (15 menit)
+Ikuti **[QUICK_START.md](QUICK_START.md)** untuk setup multi-user dalam 15 menit!
+
+### Opsi 2: Manual Setup
+
+#### 1. Clone Repository
 ```bash
 git clone <repository-url>
 cd rbo-evidence-checker
 ```
 
-### 2. Install Dependencies
+#### 2. Install Dependencies
 ```bash
 npm install
 ```
 
-### 3. Jalankan Development Server
+#### 3. Setup Database
+Ikuti panduan lengkap di **[DATABASE_SETUP.md](DATABASE_SETUP.md)**
+
+**TL;DR:**
+1. Buat project di [Supabase](https://supabase.com)
+2. Run SQL schema (lihat DATABASE_SETUP.md)
+3. Create storage bucket: `evidence-files`
+4. Copy API keys
+
+#### 4. Environment Variables
+Buat file `.env.local`:
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://xxxxx.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+```
+
+#### 5. Jalankan Development Server
 ```bash
 npm run dev
 ```
 
-Buka [http://localhost:3000](http://localhost:3000) di browser Anda.
+Buka [http://localhost:3000](http://localhost:3000) di browser.
 
-### 4. Build untuk Production
-```bash
-npm run build
-npm start
-```
+#### 6. Deploy ke Production
+Ikuti **[DEPLOYMENT.md](DEPLOYMENT.md)** untuk deploy ke Vercel.
 
 ## 📖 Cara Penggunaan
 
@@ -98,19 +132,33 @@ npm start
 rbo-evidence-checker/
 ├── src/
 │   ├── app/
-│   │   ├── layout.tsx        # Root layout dengan metadata
-│   │   ├── page.tsx          # Home page
-│   │   └── globals.css       # Global styles + animations
+│   │   ├── api/                    # API Routes (Backend)
+│   │   │   ├── evidence/           # Evidence CRUD endpoints
+│   │   │   ├── kriteria-configs/   # Config endpoints
+│   │   │   └── upload/             # File upload endpoint
+│   │   ├── layout.tsx              # Root layout
+│   │   ├── page.tsx                # Home page (multi-user)
+│   │   └── globals.css             # Global styles
 │   ├── components/
-│   │   └── DataTable.tsx     # Komponen utama tabel data
+│   │   ├── DataTable.tsx           # Local storage version
+│   │   └── DataTableDB.tsx         # Database version (active)
+│   ├── lib/
+│   │   └── supabase.ts             # Supabase client config
+│   ├── services/
+│   │   └── evidenceService.ts      # API service layer
 │   └── utils/
-│       ├── types.ts          # TypeScript type definitions
-│       └── excel.ts          # Excel import/export utilities
-├── public/                   # Static assets
+│       ├── types.ts                # TypeScript types
+│       └── excel.ts                # Excel utilities
+├── public/                         # Static assets
+├── .env.local                      # Environment variables (gitignored)
+├── .env.example                    # Env template
+├── DATABASE_SETUP.md               # 📖 Database setup guide
+├── DEPLOYMENT.md                   # 🚀 Deployment guide
+├── QUICK_START.md                  # ⚡ Quick start guide
+├── SECURITY.md                     # 🔒 Security notes
 ├── package.json
 ├── tsconfig.json
-├── tailwind.config.js
-└── next.config.ts
+└── next.config.mjs
 ```
 
 ## 🔧 Konfigurasi
@@ -146,10 +194,12 @@ const defaultData: Evidence[] = [
 
 ## 🐛 Troubleshooting
 
-### Data Hilang Setelah Refresh
-- Data tersimpan di localStorage browser
-- Jangan clear browser data/cache
-- Gunakan Export Excel untuk backup
+### Data Tidak Muncul / Error Loading
+- ✅ Cek `.env.local` sudah benar (URL & API key)
+- ✅ Restart dev server setelah edit `.env.local`
+- ✅ Cek Supabase dashboard - pastikan table ada data
+- ✅ Cek browser console untuk error messages
+- ✅ Verifikasi Supabase RLS policies allow public access
 
 ### File Upload Gagal
 - Cek ukuran file (max 10MB)
@@ -201,17 +251,87 @@ Library `xlsx` memiliki known vulnerability (Prototype Pollution). Untuk product
 
 Lihat file `LICENSE` untuk detail.
 
+## 📚 Dokumentasi Lengkap
+
+- **[QUICK_START.md](QUICK_START.md)** - Setup dalam 15 menit ⚡
+- **[DATABASE_SETUP.md](DATABASE_SETUP.md)** - Panduan detail setup database 📖
+- **[DEPLOYMENT.md](DEPLOYMENT.md)** - Deploy ke production 🚀
+- **[SECURITY.md](SECURITY.md)** - Security considerations 🔒
+
+## 🌟 Fitur Multi-User
+
+### Cara Kerja
+1. **Semua data tersimpan di Supabase** (cloud database PostgreSQL)
+2. **File tersimpan di Supabase Storage** (cloud storage)
+3. **API Routes** handle komunikasi frontend-backend
+4. **Real-time access** - semua user lihat data yang sama
+
+### Test Multi-User di Local
+```bash
+# Terminal 1: Run server
+npm run dev
+
+# Browser 1: Chrome
+# Buka http://localhost:3000 → Mode Admin → Tambah data
+
+# Browser 2: Firefox  
+# Buka http://localhost:3000 → Klik Refresh → Data muncul! ✅
+```
+
+### Deployment
+Deploy ke Vercel untuk akses online 24/7:
+- URL: `https://your-app.vercel.app`
+- Share URL ke team
+- Semua orang bisa akses bersamaan
+- Auto-scaling, global CDN, SSL included
+
+## 🎯 Use Cases
+
+✅ **Team Collaboration**
+- Multiple team members input data bersamaan
+- Real-time updates untuk semua user
+- Tidak ada conflict atau data loss
+
+✅ **Remote Work**
+- Akses dari mana saja (kantor, rumah, mobile)
+- Data sinkron otomatis
+- Tidak perlu share file Excel bolak-balik
+
+✅ **Audit Trail**
+- Semua data ada timestamps (created_at, updated_at)
+- Easy to track changes
+- Export to Excel kapan saja
+
 ## 👨‍💻 Developer
 
-Dikembangkan dengan ❤️ menggunakan Next.js dan TypeScript
+Dikembangkan dengan ❤️ menggunakan:
+- Next.js 14 + TypeScript
+- Supabase (PostgreSQL + Storage)
+- Vercel (Deployment)
+- Tailwind CSS (Styling)
 
 ## 📮 Support
 
 Jika menemukan bug atau memiliki pertanyaan:
-- Buat issue di GitHub
-- Hubungi tim development
+- 🐛 Buat issue di GitHub
+- 📧 Hubungi tim development
+- 💬 Join Discord community (jika ada)
 
 ---
 
-**Version**: 0.1.0
+**Version**: 0.2.0 (Multi-User Edition)
 **Last Updated**: 2025-10-14
+
+## 📊 What's New in v0.2.0
+
+- ✅ Multi-user support dengan Supabase
+- ✅ Cloud database (PostgreSQL)
+- ✅ Cloud file storage
+- ✅ API Routes untuk backend
+- ✅ Real-time data synchronization
+- ✅ Production-ready deployment guide
+- ✅ Comprehensive documentation
+
+---
+
+**Ready to go multi-user?** Start with [QUICK_START.md](QUICK_START.md)! 🚀
