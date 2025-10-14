@@ -1,20 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-
-const isSupabaseConfigured = 
-  process.env.NEXT_PUBLIC_SUPABASE_URL && 
-  process.env.NEXT_PUBLIC_SUPABASE_URL !== 'https://xxxxx.supabase.co' &&
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY &&
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY.length > 100;
-
-let supabase: any = null;
-
-if (isSupabaseConfigured) {
-  supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
-}
+import { evidenceDb } from '@/lib/database';
 
 // PUT update evidence
 export async function PUT(
@@ -22,26 +7,28 @@ export async function PUT(
   { params }: { params: { id: string } }
 ) {
   try {
+    const id = parseInt(params.id);
     const body = await request.json();
 
-    const { data, error } = await supabase
-      .from('evidence')
-      .update({
-        indikator: body.indikator,
-        kriteria: body.kriteria,
-        proses: body.proses,
-        urutan: body.urutan,
-        skor: body.skor,
-        bukti: body.bukti,
-        file_name: body.fileName,
-        penanggung_jawab: body.penanggungJawab,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', params.id)
-      .select()
-      .single();
+    const updateData: any = {};
+    
+    if (body.indikator !== undefined) updateData.indikator = body.indikator;
+    if (body.kriteria !== undefined) updateData.kriteria = body.kriteria;
+    if (body.proses !== undefined) updateData.proses = body.proses;
+    if (body.urutan !== undefined) updateData.urutan = body.urutan;
+    if (body.skor !== undefined) updateData.skor = body.skor;
+    if (body.bukti !== undefined) updateData.bukti = body.bukti;
+    if (body.fileName !== undefined) updateData.file_name = body.fileName;
+    if (body.penanggungJawab !== undefined) updateData.penanggung_jawab = body.penanggungJawab;
 
-    if (error) throw error;
+    const data: any = evidenceDb.update(id, updateData);
+
+    if (!data) {
+      return NextResponse.json(
+        { error: 'Evidence tidak ditemukan' },
+        { status: 404 }
+      );
+    }
 
     const evidenceData = {
       id: data.id,
@@ -59,7 +46,7 @@ export async function PUT(
   } catch (error) {
     console.error('Error updating evidence:', error);
     return NextResponse.json(
-      { error: 'Gagal mengupdate evidence' },
+      { error: 'Gagal memperbarui evidence' },
       { status: 500 }
     );
   }
@@ -71,12 +58,9 @@ export async function DELETE(
   { params }: { params: { id: string } }
 ) {
   try {
-    const { error } = await supabase
-      .from('evidence')
-      .delete()
-      .eq('id', params.id);
-
-    if (error) throw error;
+    const id = parseInt(params.id);
+    
+    evidenceDb.delete(id);
 
     return NextResponse.json({ success: true });
   } catch (error) {
