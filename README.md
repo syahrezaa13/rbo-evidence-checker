@@ -37,9 +37,12 @@ Aplikasi web untuk mengelola dan memeriksa bukti evidence dengan sistem penilaia
 
 ### Backend & Database
 - **Database**: Supabase (PostgreSQL)
-- **Storage**: Supabase Storage
+- **Storage**: 
+  - **Option 1**: Supabase Storage (Default)
+  - **Option 2**: OneDrive (NEW! 🔷)
+  - **Option 3**: OneDrive Full (Excel + Files)
 - **API**: Next.js API Routes
-- **Auth**: Ready for Supabase Auth
+- **Auth**: Supabase Auth + Microsoft Auth (OneDrive)
 
 ### Deployment
 - **Hosting**: Vercel (Optimized for Next.js)
@@ -253,10 +256,16 @@ Lihat file `LICENSE` untuk detail.
 
 ## 📚 Dokumentasi Lengkap
 
-- **[QUICK_START.md](QUICK_START.md)** - Setup dalam 15 menit ⚡
+### Setup & Deployment
+- **[QUICK_START.md](QUICK_START.md)** - Setup Supabase dalam 15 menit ⚡
 - **[DATABASE_SETUP.md](DATABASE_SETUP.md)** - Panduan detail setup database 📖
 - **[DEPLOYMENT.md](DEPLOYMENT.md)** - Deploy ke production 🚀
 - **[SECURITY.md](SECURITY.md)** - Security considerations 🔒
+
+### OneDrive Integration (NEW! 🔷)
+- **[ONEDRIVE_QUICKSTART.md](ONEDRIVE_QUICKSTART.md)** - Setup OneDrive dalam 20 menit ⚡
+- **[ONEDRIVE_INTEGRATION.md](ONEDRIVE_INTEGRATION.md)** - Panduan detail OneDrive 📖
+- **[STORAGE_COMPARISON.md](STORAGE_COMPARISON.md)** - Perbandingan storage options 📊
 
 ## 🌟 Fitur Multi-User
 
@@ -319,19 +328,39 @@ Jika menemukan bug atau memiliki pertanyaan:
 
 ---
 
-**Version**: 0.2.0 (Multi-User Edition)
+**Version**: 0.3.0 (Multi-Storage Edition)
 **Last Updated**: 2025-10-14
 
-## 📊 What's New in v0.2.0
+## 📊 What's New
 
+### v0.3.0 - OneDrive Integration
+- ✅ **OneDrive storage support** (Hybrid & Full modes)
+- ✅ **Microsoft authentication** via Azure AD
+- ✅ **Unlimited file storage** dengan M365
+- ✅ **3 storage options**: Supabase, OneDrive Hybrid, OneDrive Full
+- ✅ **Comprehensive comparison guide**
+- ✅ **Easy migration** between storage options
+
+### v0.2.0 - Multi-User Edition
 - ✅ Multi-user support dengan Supabase
 - ✅ Cloud database (PostgreSQL)
 - ✅ Cloud file storage
 - ✅ API Routes untuk backend
 - ✅ Real-time data synchronization
 - ✅ Production-ready deployment guide
-- ✅ Comprehensive documentation
 
 ---
 
-**Ready to go multi-user?** Start with [QUICK_START.md](QUICK_START.md)! 🚀
+## 🎯 **Choose Your Storage**
+
+| Storage | Best For | Setup Time | Cost |
+|---------|----------|------------|------|
+| **[Supabase](QUICK_START.md)** ⭐ | Free tier, quick start | 15 min | Free |
+| **[OneDrive Hybrid](ONEDRIVE_QUICKSTART.md)** 🔷 | M365 users, unlimited files | 20 min | $6/user/mo |
+| **[OneDrive Full](ONEDRIVE_INTEGRATION.md)** 📗 | Excel workflow, small teams | 45 min | $6/user/mo |
+
+**Not sure?** Read [STORAGE_COMPARISON.md](STORAGE_COMPARISON.md) 📊
+
+---
+
+**Ready to start?** Pick your storage and go! 🚀
