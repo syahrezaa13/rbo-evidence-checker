@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { Evidence, JenisProses, KriteriaConfig } from '@/utils/types';
 import { exportToExcel, importFromExcel } from '@/utils/excel';
+import { storage, fileToBase64 } from '@/utils/storage';
 
 type Mode = 'guest' | 'admin';
 
@@ -24,13 +25,15 @@ export default function DataTable() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editingData, setEditingData] = useState<EditingData | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const [kriteriaConfigs, setKriteriaConfigs] = useState<KriteriaConfig[]>([
+  // Default data
+  const defaultKriteriaConfigs: KriteriaConfig[] = [
     { kriteria: 'Kriteria A', jenisProses: 'opsional' },
     { kriteria: 'Kriteria B', jenisProses: 'komulatif' },
-  ]);
+  ];
 
-  const [data, setData] = useState<Evidence[]>([
+  const defaultData: Evidence[] = [
     {
       id: 1,
       indikator: "Indikator 1",
@@ -64,7 +67,38 @@ export default function DataTable() {
       fileName: null,
       penanggungJawab: "PIC 3"
     },
-  ]);
+  ];
+
+  const [kriteriaConfigs, setKriteriaConfigs] = useState<KriteriaConfig[]>(defaultKriteriaConfigs);
+  const [data, setData] = useState<Evidence[]>(defaultData);
+
+  // Load data from localStorage on mount
+  useEffect(() => {
+    const loadedData = storage.loadData();
+    const loadedConfigs = storage.loadKriteriaConfigs();
+
+    if (loadedData && loadedData.length > 0) {
+      setData(loadedData);
+    }
+    if (loadedConfigs && loadedConfigs.length > 0) {
+      setKriteriaConfigs(loadedConfigs);
+    }
+    setIsLoading(false);
+  }, []);
+
+  // Save data to localStorage whenever it changes
+  useEffect(() => {
+    if (!isLoading) {
+      storage.saveData(data);
+    }
+  }, [data, isLoading]);
+
+  // Save kriteria configs to localStorage whenever they change
+  useEffect(() => {
+    if (!isLoading) {
+      storage.saveKriteriaConfigs(kriteriaConfigs);
+    }
+  }, [kriteriaConfigs, isLoading]);
 
   // Group data hierarchically
   const groupedData = useMemo(() => {
@@ -126,15 +160,16 @@ export default function DataTable() {
 
   const handleFileUpload = async (id: number, file: File) => {
     try {
-      const fileURL = URL.createObjectURL(file);
+      // Convert file to base64 for localStorage persistence
+      const base64 = await fileToBase64(file);
       setData(data.map(item => 
         item.id === id 
-          ? { ...item, bukti: fileURL, fileName: file.name }
+          ? { ...item, bukti: base64, fileName: file.name }
           : item
       ));
     } catch (error) {
       console.error('Error uploading file:', error);
-      alert('Failed to upload file. Please try again.');
+      alert('Gagal mengunggah file. Silakan coba lagi.');
     }
   };
 
@@ -236,17 +271,46 @@ export default function DataTable() {
         if (newConfigs.length > 0) {
           setKriteriaConfigs([...kriteriaConfigs, ...newConfigs]);
         }
+        alert('Data berhasil diimpor!');
       } catch (error) {
         console.error('Error importing Excel:', error);
-        alert('Failed to import Excel file. Please check the file format.');
+        alert('Gagal mengimpor file Excel. Periksa format file.');
       }
+    }
+    // Reset input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
     }
   };
 
+  const handleResetData = () => {
+    if (window.confirm('Apakah Anda yakin ingin mereset semua data? Tindakan ini tidak dapat dibatalkan.')) {
+      storage.clearAll();
+      setData(defaultData);
+      setKriteriaConfigs(defaultKriteriaConfigs);
+      alert('Data berhasil direset!');
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <div className="text-lg text-gray-600">Memuat data...</div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+        <p className="text-sm text-blue-800">
+          ✅ <strong>Data Tersimpan Otomatis:</strong> Semua perubahan akan disimpan secara otomatis di browser Anda. 
+          Data akan tetap ada meskipun halaman di-refresh.
+        </p>
+      </div>
+
       <div className="flex justify-between items-center">
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center space-x-2 flex-wrap gap-2">
           <button
             onClick={() => setMode(mode === 'guest' ? 'admin' : 'guest')}
             className={`px-4 py-2 rounded ${
@@ -283,6 +347,12 @@ export default function DataTable() {
                 className="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded font-medium"
               >
                 Import Excel
+              </button>
+              <button
+                onClick={handleResetData}
+                className="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded font-medium"
+              >
+                Reset Data
               </button>
             </>
           )}

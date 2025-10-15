@@ -1,4 +1,16 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RBO Evidence Checker
+
+Aplikasi manajemen data evidence dengan fitur **penyimpanan otomatis** menggunakan localStorage.
+
+## ✨ Fitur Utama
+
+- 🔄 **Auto-save**: Data tersimpan otomatis setiap kali ada perubahan
+- 💾 **Persistent Storage**: Data tetap ada meskipun browser ditutup
+- 📤 **Upload File**: Mendukung upload file bukti (disimpan sebagai base64)
+- 📊 **Export/Import Excel**: Import dan export data dalam format Excel
+- 👥 **Mode Guest & Admin**: Akses berbeda untuk user dan admin
+- 🎯 **Scoring System**: Sistem perhitungan skor opsional dan komulatif
+- 🗑️ **Reset Data**: Tombol untuk reset semua data ke default
 
 ## Getting Started
 
@@ -31,6 +43,28 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Quick Deploy
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/your-username/rbo-evidence-checker)
+
+### Manual Deploy
+
+1. Push code ke GitHub
+2. Buka [vercel.com](https://vercel.com)
+3. Import repository
+4. Deploy!
+
+Atau gunakan Vercel CLI:
+```bash
+npm install -g vercel
+vercel login
+vercel --prod
+```
+
+📖 **Lihat [DEPLOYMENT.md](./DEPLOYMENT.md) untuk panduan lengkap deployment dan fitur persistensi data.**
+
+## 📝 Catatan Penting
+
+- Data disimpan di localStorage browser (bersifat lokal per device)
+- Untuk penggunaan multi-user/team, pertimbangkan upgrade ke backend storage
+- Batas file upload: ~5MB per file (batasan base64 di localStorage)
